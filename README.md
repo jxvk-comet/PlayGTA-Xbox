@@ -36,6 +36,7 @@ So the touch pad is a **local test only**: it shows what you press on this page 
 | Sensitivity / opacity / haptics settings | ✅ Working locally | Saved in `localStorage`, affect only the test pad |
 | Network diagnostics | ✅ Working | Approximate RTT to xbox.com, connection type, controllers |
 | Install as app (PWA) | ✅ Working | Chrome → "Add to Home screen" |
+| Language | ✅ Working | English by default, Italian selectable in Settings (saved on the device) |
 | Custom embedded Xbox stream | ❌ Not possible | No public protocol/API; Microsoft blocks embedding |
 | GTA 6 emulation / download | ❌ Never | The game runs only on your Xbox |
 
@@ -102,6 +103,7 @@ PlayGTA-Xbox/
 │   ├── css/app.css          # dark glass UI
 │   ├── js/app.js            # launcher, settings, Gamepad API, diagnostics
 │   ├── js/controls.js       # local touch test pad
+│   ├── js/i18n.js           # English (default) / Italian strings
 │   ├── icons/icon.svg
 │   ├── manifest.webmanifest # PWA manifest
 │   └── _headers             # security/cache headers (Cloudflare Pages / Netlify)

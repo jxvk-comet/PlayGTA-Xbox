@@ -1,9 +1,13 @@
 /**
  * Comet Play — main application logic.
- * Mobile-first companion for official Xbox Remote Play.
+ * Mobile-first launcher for official Xbox Remote Play.
  */
 
 import { TouchControls, createControllerState, BUTTON } from "./controls.js";
+import { t, getLang, setLang, applyTranslations } from "./i18n.js";
+
+// Xbox Remote Play (your own console), NOT Xbox Cloud Gaming (xbox.com/play).
+export const REMOTE_PLAY_URL = "https://www.xbox.com/remoteplay";
 
 // ---------- State ----------
 const state = {
@@ -12,6 +16,7 @@ const state = {
   lastInput: createControllerState(),
   touch: null,
   padHiddenByUser: false,
+  status: { key: "status.ready", tone: "ready", extra: "" },
   settings: {
     sensitivity: 1.0,
     opacity: 0.85,
@@ -24,6 +29,11 @@ const state = {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
+/** Write text only when it changed (avoids needless layout work every frame). */
+function setText(el, text) {
+  if (el && el.textContent !== text) el.textContent = text;
+}
+
 function setView(name) {
   state.view = name;
   $$(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${name}`));
@@ -34,12 +44,17 @@ function setView(name) {
   }
 }
 
-function setNetStatus(text, dataState = "ready") {
+function setStatus(key, tone = "ready", extra = "") {
+  state.status = { key, tone, extra };
+  renderStatus();
+}
+
+function renderStatus() {
   const el = $("#net-status");
-  if (el) {
-    el.textContent = text;
-    el.dataset.state = dataState;
-  }
+  if (!el) return;
+  const { key, tone, extra } = state.status;
+  setText(el, extra ? `${t(key)} · ${extra}` : t(key));
+  el.dataset.state = tone;
 }
 
 // ---------- Settings persistence ----------
@@ -73,6 +88,26 @@ function applySettingsToUI() {
   }
 }
 
+// ---------- Language ----------
+function renderLangSwitch() {
+  $$("#lang-switch [data-lang]").forEach((b) => {
+    const on = b.dataset.lang === getLang();
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", String(on));
+  });
+}
+
+function onLanguageChanged() {
+  // Static [data-i18n] text is replaced; re-render the dynamic parts on top.
+  renderLangSwitch();
+  renderStatus();
+  updatePadVisibility();
+  lastReadout = "";
+  const readout = $("#input-readout");
+  if (readout) setText(readout, describeInput(state.lastInput));
+  probeLatency();
+}
+
 // ---------- Touch controls ----------
 function ensureTouchControls() {
   const root = $("#touch-root");
@@ -81,8 +116,7 @@ function ensureTouchControls() {
   state.touch = new TouchControls(root, (ctrlState) => {
     state.lastInput = ctrlState;
     // Merge with physical gamepad if present (physical wins on conflict)
-    const merged = mergeInput(ctrlState, getPhysicalState());
-    onControllerState(merged);
+    onControllerState(mergeInput(ctrlState, getPhysicalState()));
   });
   state.touch.setSensitivity(state.settings.sensitivity);
   state.touch.setOpacity(state.settings.opacity);
@@ -97,7 +131,6 @@ function getPhysicalState() {
   const out = createControllerState();
   if (active.length === 0) return out;
 
-  // Prefer the first standard Xbox-like pad
   const gp = active[0];
   for (let i = 0; i < Math.min(gp.buttons.length, out.buttons.length); i++) {
     out.buttons[i] = gp.buttons[i]?.value ?? 0;
@@ -113,24 +146,24 @@ function getPhysicalState() {
 }
 
 function mergeInput(touch, physical) {
-  // If a physical pad is connected and user prefers it, use physical primarily.
   if (physical.buttons.some((v) => v > 0.1) || physical.axes.some((v) => Math.abs(v) > 0.08)) {
     return physical;
   }
   return touch;
 }
 
+let lastPadVisible = null;
 function updatePadVisibility() {
   const count = state.physicalGamepads.length;
-  const el = $("#gamepad-count");
-  if (el) el.textContent = count === 0 ? "Touch only" : `${count} controller${count > 1 ? "s" : ""}`;
+  setText($("#gamepad-count"), count === 0 ? t("test.touchOnly") : t("test.controllers", { n: count }));
 
   const autoHide = !state.settings.showWithGamepad && count > 0;
   const visible = !state.padHiddenByUser && !autoHide;
-  state.touch?.setVisible(visible);
-
-  const btn = $("#btn-hide-controls");
-  if (btn) btn.textContent = state.padHiddenByUser ? "Show pad" : "Hide pad";
+  if (state.touch && visible !== lastPadVisible) {
+    state.touch.setVisible(visible);
+    lastPadVisible = visible;
+  }
+  setText($("#btn-hide-controls"), state.padHiddenByUser ? t("test.show") : t("test.hide"));
 }
 
 const BUTTON_NAMES = Object.fromEntries(Object.entries(BUTTON).map(([k, v]) => [v, k]));
@@ -141,34 +174,41 @@ function describeInput(ctrl) {
     if (v > 0.1 && BUTTON_NAMES[i]) parts.push(BUTTON_NAMES[i]);
   });
   const [lx, ly, rx, ry] = ctrl.axes;
-  if (Math.hypot(lx, ly) > 0.08) parts.push(`LS ${lx.toFixed(2)},${ly.toFixed(2)}`);
-  if (Math.hypot(rx, ry) > 0.08) parts.push(`RS ${rx.toFixed(2)},${ry.toFixed(2)}`);
-  return parts.length ? parts.join(" · ") : "No input";
+  if (Math.hypot(lx, ly) > 0.08) parts.push(`LS ${lx.toFixed(1)},${ly.toFixed(1)}`);
+  if (Math.hypot(rx, ry) > 0.08) parts.push(`RS ${rx.toFixed(1)},${ry.toFixed(1)}`);
+  return parts.length ? parts.join(" · ") : t("test.noInput");
 }
 
+let lastReadout = "";
 function onControllerState(ctrl) {
   updatePadVisibility();
 
-  const readout = $("#input-readout");
-  if (readout) readout.textContent = describeInput(ctrl);
+  const text = describeInput(ctrl);
+  if (text !== lastReadout) {
+    lastReadout = text;
+    setText($("#input-readout"), text);
+  }
 
   // The state is only kept locally. Nothing is sent to the Xbox or to Microsoft's
   // Remote Play page: a browser page cannot inject input into another site's session.
   window.__cometPlayLastInput = ctrl;
 }
 
-// Poll physical gamepads (required because the Gamepad API does not fire continuous events)
+// Poll physical gamepads only while the test view is open
+// (the Gamepad API has no continuous events).
+let pollRaf = 0;
 let physicalWasActive = false;
 function pollGamepads() {
-  if (state.view === "controller") {
-    const phys = getPhysicalState();
-    const active = phys.buttons.some((v) => v > 0) || phys.axes.some((v) => Math.abs(v) > 0.05);
-    if (active || physicalWasActive) {
-      onControllerState(mergeInput(state.lastInput, phys));
-    }
-    physicalWasActive = active;
-  }
-  requestAnimationFrame(pollGamepads);
+  pollRaf = 0;
+  if (state.view !== "controller" || document.hidden) return;
+  const phys = getPhysicalState();
+  const active = phys.buttons.some((v) => v > 0) || phys.axes.some((v) => Math.abs(v) > 0.05);
+  if (active || physicalWasActive) onControllerState(mergeInput(state.lastInput, phys));
+  physicalWasActive = active;
+  pollRaf = requestAnimationFrame(pollGamepads);
+}
+function startPolling() {
+  if (!pollRaf) pollRaf = requestAnimationFrame(pollGamepads);
 }
 
 async function measureXboxRtt() {
@@ -179,32 +219,25 @@ async function measureXboxRtt() {
 
 async function probeLatency() {
   const el = $("#latency");
-  if (!el) return;
-  el.textContent = "RTT …";
+  if (!el || state.view !== "controller") return;
+  setText(el, "RTT …");
   try {
-    el.textContent = `RTT ~${await measureXboxRtt()} ms`;
+    setText(el, `RTT ~${await measureXboxRtt()} ms`);
   } catch {
-    el.textContent = "RTT n/a";
+    setText(el, "RTT n/a");
   }
 }
 
 // ---------- Official Remote Play launch ----------
-// Xbox Remote Play (your own console), NOT Xbox Cloud Gaming (xbox.com/play).
-export const REMOTE_PLAY_URL = "https://www.xbox.com/remoteplay";
-
 function launchOfficialRemotePlay() {
   // The companion cannot embed the stream or forward its virtual touch controls
   // into Microsoft's separate session.
-  const url = REMOTE_PLAY_URL;
-  setNetStatus("Opening Xbox…", "ready");
-
-  // Prefer same-tab navigation on mobile so the user stays in a fullscreen-capable context.
-  // Users can also open in a new tab if they want to keep the controller overlay.
+  setStatus("status.opening");
   const isMobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
   if (isMobile) {
-    window.location.href = url;
+    window.location.href = REMOTE_PLAY_URL;
   } else {
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(REMOTE_PLAY_URL, "_blank", "noopener,noreferrer");
   }
 }
 
@@ -212,56 +245,58 @@ function launchOfficialRemotePlay() {
 async function runDiagnostics() {
   const out = $("#diag-output");
   if (!out) return;
-  out.textContent = "Running…";
+  out.textContent = t("diag.running");
 
   const lines = [];
   lines.push(`UA: ${navigator.userAgent.slice(0, 80)}…`);
   lines.push(`Online: ${navigator.onLine}`);
   lines.push(`Connection: ${navigator.connection?.effectiveType || "unknown"}`);
-  if (navigator.connection?.downlink) {
-    lines.push(`Downlink: ~${navigator.connection.downlink} Mbps`);
-  }
-  lines.push(`Hardware concurrency: ${navigator.hardwareConcurrency || "?"}`);
+  if (navigator.connection?.downlink) lines.push(`Downlink: ~${navigator.connection.downlink} Mbps`);
+  lines.push(`CPU threads: ${navigator.hardwareConcurrency || "?"}`);
   lines.push(`Device memory: ${navigator.deviceMemory || "?"} GB`);
 
-  // Simple latency probe to a well-known Microsoft endpoint
   try {
     lines.push(`Xbox.com RTT (approx): ${await measureXboxRtt()} ms`);
   } catch (e) {
     lines.push(`Xbox.com probe failed: ${e.message}`);
   }
 
-  const pads = navigator.getGamepads?.() || [];
-  const active = [...pads].filter(Boolean);
+  const active = [...(navigator.getGamepads?.() || [])].filter(Boolean);
   lines.push(`Gamepads detected: ${active.length}`);
-  active.forEach((g, i) => {
-    lines.push(`  [${i}] ${g.id} (axes ${g.axes.length}, buttons ${g.buttons.length})`);
-  });
+  active.forEach((g, i) => lines.push(`  [${i}] ${g.id} (axes ${g.axes.length}, buttons ${g.buttons.length})`));
 
   out.textContent = lines.join("\n");
-  setNetStatus(navigator.onLine ? "Ready" : "Offline", navigator.onLine ? "ready" : "error");
+  setStatus(navigator.onLine ? "status.ready" : "status.offline", navigator.onLine ? "ready" : "error");
 }
 
 // ---------- Event wiring ----------
+function openSettings(open) {
+  const d = $("#settings");
+  d?.classList.toggle("open", open);
+  d?.setAttribute("aria-hidden", String(!open));
+}
+
 function wire() {
   $("#btn-launch-official")?.addEventListener("click", launchOfficialRemotePlay);
   $("#btn-controller-mode")?.addEventListener("click", () => {
     setView("controller");
-    setNetStatus("Test mode", "ready");
+    setStatus("status.test");
+    startPolling();
   });
   $("#btn-back-home")?.addEventListener("click", () => {
     setView("home");
-    setNetStatus("Ready", "ready");
+    setStatus("status.ready");
   });
 
-  $("#btn-settings")?.addEventListener("click", () => {
-    $("#settings")?.classList.add("open");
-    $("#settings")?.setAttribute("aria-hidden", "false");
-  });
-  $("#btn-close-settings")?.addEventListener("click", () => {
-    $("#settings")?.classList.remove("open");
-    $("#settings")?.setAttribute("aria-hidden", "true");
-  });
+  $("#btn-settings")?.addEventListener("click", () => openSettings(true));
+  $("#btn-close-settings")?.addEventListener("click", () => openSettings(false));
+
+  $$("#lang-switch [data-lang]").forEach((b) =>
+    b.addEventListener("click", () => {
+      setLang(b.dataset.lang);
+      onLanguageChanged();
+    })
+  );
 
   $("#btn-hide-controls")?.addEventListener("click", () => {
     state.padHiddenByUser = !state.padHiddenByUser;
@@ -291,26 +326,30 @@ function wire() {
 
   $("#btn-run-diagnostics")?.addEventListener("click", runDiagnostics);
 
-  window.addEventListener("gamepadconnected", (e) => {
-    setNetStatus(`Controller: ${e.gamepad.id.slice(0, 28)}…`, "connected");
+  window.addEventListener("gamepadconnected", () => {
+    setStatus("status.controller", "connected");
     getPhysicalState();
     updatePadVisibility();
   });
   window.addEventListener("gamepaddisconnected", () => {
-    setNetStatus("Controller disconnected", "ready");
+    setStatus("status.disconnected", "ready");
     getPhysicalState();
     updatePadVisibility();
   });
 
-  window.addEventListener("online", () => setNetStatus("Online", "ready"));
-  window.addEventListener("offline", () => setNetStatus("Offline", "error"));
+  window.addEventListener("online", () => setStatus("status.online", "ready"));
+  window.addEventListener("offline", () => setStatus("status.offline", "error"));
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && state.view === "controller") startPolling();
+  });
 }
 
 // ---------- Boot ----------
+applyTranslations();
+renderLangSwitch();
 loadSettings();
 wire();
-setNetStatus("Ready", "ready");
-pollGamepads();
+setStatus("status.ready");
 
 // Expose a tiny debug surface
 window.CometPlay = {

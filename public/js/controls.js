@@ -288,6 +288,9 @@ export class TouchControls {
         type: "stick",
         side,
         el: target,
+        knob: target.querySelector(".vc-stick-knob"),
+        knobX: 0,
+        knobY: 0,
         cx: rect.left + rect.width / 2,
         cy: rect.top + rect.height / 2,
         radius: rect.width / 2,
@@ -320,10 +323,9 @@ export class TouchControls {
     x = Math.max(-1, Math.min(1, x));
     y = Math.max(-1, Math.min(1, y));
 
-    const knob = p.el.querySelector(".vc-stick-knob");
-    if (knob) {
-      knob.style.transform = `translate(calc(-50% + ${x * 28}px), calc(-50% + ${y * 28}px))`;
-    }
+    // Knob movement is applied once per frame in _scheduleEmit (smoother on mobile).
+    p.knobX = x;
+    p.knobY = y;
 
     if (p.side === "left") {
       this.state.axes[0] = x;
@@ -362,6 +364,11 @@ export class TouchControls {
     if (this._raf) return;
     this._raf = requestAnimationFrame(() => {
       this._raf = 0;
+      for (const p of this._pointers.values()) {
+        if (p.type !== "stick" || !p.knob) continue;
+        const travel = p.radius * 0.45;
+        p.knob.style.transform = `translate3d(calc(-50% + ${p.knobX * travel}px), calc(-50% + ${p.knobY * travel}px), 0)`;
+      }
       this._emit();
     });
   }
