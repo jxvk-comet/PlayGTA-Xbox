@@ -1,0 +1,19 @@
+{
+  "name": "Comet Play",
+  "short_name": "Comet Play",
+  "description": "Launcher for official Xbox Remote Play on Android (Series S/X). Play with a Bluetooth controller.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
