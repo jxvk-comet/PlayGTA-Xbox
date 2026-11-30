@@ -1,0 +1,26 @@
+{
+  "name": "comet-play",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Comet Play — mobile launcher for official Xbox Remote Play (Series S/X) on Android.",
+  "homepage": "https://github.com/jxvk-comet/PlayGTA-Xbox",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jxvk-comet/PlayGTA-Xbox.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "bun src/server.ts",
+    "dev": "bun --watch src/server.ts",
+    "build": "echo 'Static PWA — no build step required. Serve public/ or use bun start.'",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "bun": ">=1.1"
+  }
+}

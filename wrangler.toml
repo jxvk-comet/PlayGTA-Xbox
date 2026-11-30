@@ -1,0 +1,7 @@
+# Cloudflare Pages / Workers configuration
+# Not required for a pure static Pages project, but useful if you later
+# add a Worker or use Wrangler for local preview.
+
+name = "comet-play"
+compatibility_date = "2024-11-01"
+pages_build_output_dir = "public"

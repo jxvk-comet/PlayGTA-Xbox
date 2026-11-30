@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2e"/>
+      <stop offset="1" stop-color="#050506"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.22"/>
+      <stop offset="0.5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#c9ccd6"/>
+    </linearGradient>
+    <linearGradient id="tail" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#fff" stroke-opacity="0.14" stroke-width="6"/>
+  <rect width="512" height="512" rx="116" fill="url(#sheen)"/>
+  <!-- comet tail -->
+  <path d="M206 306 L92 420" stroke="url(#tail)" stroke-width="22" stroke-linecap="round"/>
+  <path d="M196 262 L118 340" stroke="url(#tail)" stroke-width="12" stroke-linecap="round" opacity="0.6"/>
+  <path d="M248 330 L180 398" stroke="url(#tail)" stroke-width="12" stroke-linecap="round" opacity="0.6"/>
+  <!-- play mark -->
+  <path d="M214 150 C214 132 233 121 249 130 L384 212 C399 221 399 243 384 252 L249 334 C233 343 214 332 214 314 Z" fill="url(#play)"/>
+</svg>
