@@ -11,6 +11,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta
       name="description"
+      data-i18n-content="meta.description"
       content="Comet Play — launcher for official Xbox Remote Play on Android. Play GTA 6 and any Xbox game from your Series S/X with a Bluetooth controller."
     />
     <title>Comet Play</title>
@@ -28,7 +29,7 @@
         </div>
         <div class="status-cluster">
           <span id="net-status" class="pill" data-state="idle">Ready</span>
-          <button id="btn-settings" class="icon-btn" aria-label="Settings" type="button">
+          <button id="btn-settings" class="icon-btn" aria-label="Settings" data-i18n-label="settings.title" type="button">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="12" cy="12" r="3" />
               <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
@@ -42,9 +43,9 @@
         <!-- Landing / launcher -->
         <section id="view-home" class="view active">
           <div class="hero glass">
-            <span class="eyebrow">Xbox Remote Play · Series S / X</span>
-            <h1>Your Xbox,<br />in your pocket.</h1>
-            <p class="lede">
+            <span class="eyebrow" data-i18n="home.eyebrow">Xbox Remote Play · Series S / X</span>
+            <h1 data-i18n="home.title">Your Xbox,<br />in your pocket.</h1>
+            <p class="lede" data-i18n="home.lede">
               Opens Microsoft’s official Xbox Remote Play, which streams your own Series S / Series X console to this phone.
             </p>
 
@@ -53,14 +54,14 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M7 4.8c0-1.2 1.3-2 2.4-1.3l10.2 6.2c1 .6 1 2 0 2.6L9.4 18.5C8.3 19.2 7 18.4 7 17.2Z" fill="currentColor" />
                 </svg>
-                Open Xbox Remote Play
+                <span data-i18n="home.launch">Open Xbox Remote Play</span>
               </button>
-              <button id="btn-controller-mode" class="btn ghost" type="button">
+              <button id="btn-controller-mode" class="btn ghost" type="button" data-i18n="home.test">
                 Test controls
               </button>
             </div>
 
-            <div class="notice" role="note">
+            <div class="notice" role="note" data-i18n="home.notice">
               <strong>Touch controls do not reach the Xbox.</strong>
               Video, audio and input are handled entirely by Microsoft’s Remote Play page. This website cannot overlay
               buttons on that stream or send input to it. To play, pair a Bluetooth controller with the phone and use it
@@ -69,46 +70,46 @@
 
             <div class="info-grid">
               <div class="info-card">
-                <h3>Video &amp; audio</h3>
-                <p>Delivered by Microsoft Remote Play at xbox.com/remoteplay — not Xbox Cloud Gaming.</p>
+                <h3 data-i18n="card.video.title">Video &amp; audio</h3>
+                <p data-i18n="card.video.body">Delivered by Microsoft Remote Play at xbox.com/remoteplay — not Xbox Cloud Gaming.</p>
               </div>
               <div class="info-card">
-                <h3>Controls</h3>
-                <p>A Bluetooth Xbox Wireless Controller paired to the phone. The on-screen pad here is a local test only.</p>
+                <h3 data-i18n="card.controls.title">Controls</h3>
+                <p data-i18n="card.controls.body">A Bluetooth Xbox Wireless Controller paired to the phone. The on-screen pad here is a local test only.</p>
               </div>
               <div class="info-card">
-                <h3>Your console</h3>
-                <p>Xbox Series S / Series X, powered on (or in sleep mode) with remote features enabled.</p>
+                <h3 data-i18n="card.console.title">Your console</h3>
+                <p data-i18n="card.console.body">Xbox Series S / Series X, powered on (or in sleep mode) with remote features enabled.</p>
               </div>
             </div>
           </div>
 
           <div class="quick-tips glass">
-            <h2>Quick start</h2>
+            <h2 data-i18n="tips.title">Quick start</h2>
             <ol>
-              <li>Sign in on the Xbox with the same Microsoft account you will use on the phone.</li>
-              <li>On the console: Settings → Devices &amp; connections → Remote features → enable remote features.</li>
-              <li>Pair an Xbox Wireless Controller with the phone via Bluetooth.</li>
-              <li>Tap <strong>Open Xbox Remote Play</strong>, sign in and choose your console.</li>
+              <li data-i18n="tips.1">Sign in on the Xbox with the same Microsoft account you will use on the phone.</li>
+              <li data-i18n="tips.2">On the console: Settings → Devices &amp; connections → Remote features → enable remote features.</li>
+              <li data-i18n="tips.3">Pair an Xbox Wireless Controller with the phone via Bluetooth.</li>
+              <li data-i18n="tips.4">Tap <strong>Open Xbox Remote Play</strong>, sign in and choose your console.</li>
             </ol>
           </div>
 
-          <p class="footer-note">Comet Play · part of the Comet family · not affiliated with Microsoft or Rockstar Games</p>
+          <p class="footer-note" data-i18n="footer">Comet Play · part of the Comet family · not affiliated with Microsoft or Rockstar Games</p>
         </section>
 
         <!-- Local controller test mode -->
         <section id="view-controller" class="view">
           <div id="video-placeholder" class="video-shell">
             <div class="placeholder-content">
-              <p class="hint">Controller test</p>
-              <p class="sub">
+              <p class="hint" data-i18n="test.title">Controller test</p>
+              <p class="sub" data-i18n="test.sub">
                 Local test only: inputs below are shown on this page and are not sent to the Xbox or to Remote Play.
               </p>
               <div id="diagnostics" class="diagnostics">
                 <span id="latency">RTT —</span>
-                <span id="gamepad-count">Touch only</span>
+                <span id="gamepad-count" data-i18n="test.touchOnly">Touch only</span>
               </div>
-              <div id="input-readout" class="input-readout" aria-live="off">No input</div>
+              <div id="input-readout" class="input-readout" aria-live="off" data-i18n="test.noInput">No input</div>
             </div>
           </div>
 
@@ -117,7 +118,7 @@
 
           <div class="controller-toolbar">
             <button id="btn-hide-controls" class="btn small ghost" type="button">Hide pad</button>
-            <button id="btn-back-home" class="btn small" type="button">Home</button>
+            <button id="btn-back-home" class="btn small" type="button" data-i18n="test.home">Home</button>
           </div>
         </section>
       </main>
@@ -125,42 +126,50 @@
       <!-- Settings drawer -->
       <aside id="settings" class="drawer" aria-hidden="true">
         <div class="drawer-header">
-          <h2>Settings</h2>
+          <h2 data-i18n="settings.title">Settings</h2>
           <button id="btn-close-settings" class="icon-btn" type="button" aria-label="Close">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
 
         <div class="drawer-body">
+          <div class="setting">
+            <span data-i18n="settings.language">Language</span>
+            <div class="segmented" id="lang-switch" role="radiogroup">
+              <button type="button" role="radio" data-lang="en">English</button>
+              <button type="button" role="radio" data-lang="it">Italiano</button>
+            </div>
+          </div>
+
           <label class="setting">
-            <span>Joystick sensitivity (test pad)</span>
+            <span data-i18n="settings.sensitivity">Joystick sensitivity (test pad)</span>
             <input id="sens-stick" type="range" min="0.4" max="2.0" step="0.05" value="1.0" />
           </label>
 
           <label class="setting">
-            <span>Button opacity (test pad)</span>
+            <span data-i18n="settings.opacity">Button opacity (test pad)</span>
             <input id="opacity-controls" type="range" min="0.25" max="1" step="0.05" value="0.85" />
           </label>
 
           <label class="setting toggle">
-            <span>Show test pad when a physical controller is connected</span>
+            <span data-i18n="settings.showWithPad">Show test pad when a physical controller is connected</span>
             <input id="show-with-gamepad" type="checkbox" />
           </label>
 
           <label class="setting toggle">
-            <span>Haptic feedback (if supported)</span>
+            <span data-i18n="settings.haptics">Haptic feedback (if supported)</span>
             <input id="haptics" type="checkbox" checked />
           </label>
 
           <div class="setting">
-            <span>Network diagnostics</span>
-            <button id="btn-run-diagnostics" class="btn small" type="button">Run test</button>
+            <span data-i18n="settings.diag">Network diagnostics</span>
+            <button id="btn-run-diagnostics" class="btn small" type="button" data-i18n="settings.runTest">Run test</button>
             <pre id="diag-output" class="diag-output"></pre>
           </div>
 
           <div class="setting about">
             <p>Comet Play</p>
-            <p class="muted">
+            <p class="muted" data-i18n="settings.about">
               Does not emulate GTA 6. Streams only through Microsoft’s official Xbox Remote Play
               (xbox.com/remoteplay). Part of the Comet family. Not affiliated with Microsoft or Rockstar Games.
             </p>

@@ -89,8 +89,15 @@ body::before {
     inset 0 1px 0 var(--highlight),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04),
     0 10px 30px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(var(--blur)) saturate(160%);
-  -webkit-backdrop-filter: blur(var(--blur)) saturate(160%);
+  /* No backdrop-filter here: over a black background it adds GPU cost on
+     phones without a visible difference. Only the drawer keeps a real blur. */
+}
+
+/* Pad controls: lighter shadow, they repaint while pressed */
+.vc-btn,
+.vc-stick,
+.vc-dpad-btn {
+  box-shadow: inset 0 1px 0 var(--highlight), 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .glass {
@@ -212,6 +219,7 @@ body::before {
 
 .view {
   position: absolute;
+  will-change: opacity, transform;
   inset: 0;
   padding: 4px 16px 20px;
   overflow-y: auto;
@@ -564,6 +572,7 @@ body::before {
   top: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  will-change: transform;
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.14) 60%);
   border: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
@@ -794,6 +803,35 @@ body::before {
 
 .setting input[type="checkbox"]:checked::after {
   transform: translateX(20px);
+}
+
+/* Segmented control (language) */
+.segmented {
+  display: flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.segmented button {
+  flex: 1;
+  appearance: none;
+  border: 0;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.segmented button.on {
+  background: rgba(255, 255, 255, 0.92);
+  color: #000;
 }
 
 .diag-output {
